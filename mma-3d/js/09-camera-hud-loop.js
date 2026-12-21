@@ -1,12 +1,18 @@
 const camPos = new T.Vector3(0,4,-9), camLook = new T.Vector3(0,1,0);
 function updateCamera(dt){
   let desired, look;
-  if (state==='ground' && ground){
-    const g=ground; const mx=(g.top.x+g.bottom.x)/2, mz=(g.top.z+g.bottom.z)/2;
-    const ang = g.top.yaw;
-    // tight, low side angle so the ground-and-pound fills the screen and the fists are clearly visible
-    desired = new T.Vector3(mx - Math.sin(ang)*1.25 + Math.cos(ang)*1.05, 1.45, mz - Math.cos(ang)*1.25 - Math.sin(ang)*1.05);
-    look = new T.Vector3(mx, 0.62, mz);
+  if (ground){
+    // broadcast ground shot: high cage-side angle, square to the fighters' bodies
+    const g=ground, u={x:Math.sin(g.phi), z:Math.cos(g.phi)};
+    let s={x:u.z, z:-u.x};
+    const mx=g.cx-u.x*0.25, mz=g.cz-u.z*0.25;
+    if (g.pos==='side') s={x:-s.x, z:-s.z};   // side control: shoot from the far side so you see the top fighter's face, not his back
+    else if (Math.hypot(mx+s.x*3, mz+s.z*3) > Math.hypot(mx-s.x*3, mz-s.z*3)) s={x:-s.x, z:-s.z};   // shoot from the roomier side
+    let cx=mx+s.x*4.0-u.x*0.6, cz=mz+s.z*4.0-u.z*0.6;
+    const cr=Math.hypot(cx,cz), maxR=R-0.35; if (cr>maxR){ cx*=maxR/cr; cz*=maxR/cr; }
+    desired = new T.Vector3(cx, 2.6, cz);
+    look = new T.Vector3(mx, 0.45, mz);
+    camera.fov += (40 - camera.fov) * (1-Math.exp(-4*dt)); camera.updateProjectionMatrix();
   } else {
     // FACE-TO-FACE side view: camera sits perpendicular to the line between the
     // two fighters, framing both in profile (player always on the left).
@@ -14,10 +20,18 @@ function updateCamera(dt){
     const sep = Math.hypot(ax, az) || 1;
     const axis = { x: ax/sep, z: az/sep };
     const perp = { x: axis.z, z: -axis.x };   // perpendicular → keeps player on screen-left
-    const mid = new T.Vector3((player.x+cpu.x)/2, 1.1, (player.z+cpu.z)/2);
-    const camDist = Math.min(9, Math.max(4.4, 3.2 + sep*1.05));   // zoom out as they separate
-    desired = new T.Vector3(mid.x + perp.x*camDist, 2.0, mid.z + perp.z*camDist);
-    look = mid;
+    const mid = new T.Vector3((player.x+cpu.x)/2, 1.0, (player.z+cpu.z)/2);
+    // long-lens broadcast cam: cage-side, slightly above the fence rail
+    const camDist = Math.min(10, Math.max(5.4, 4.2 + sep*1.15));
+    let cx = mid.x + perp.x*camDist, cz = mid.z + perp.z*camDist;
+    const cr = Math.hypot(cx, cz), maxR = R - 0.35;     // stay inside the fence: clean shot, no mesh in front
+    if (cr > maxR){ cx *= maxR/cr; cz *= maxR/cr; }
+    desired = new T.Vector3(cx, 1.62, cz);
+    look = new T.Vector3(mid.x, 0.92, mid.z);
+    // when the wall forces the camera in, widen the lens to keep both fighters framed
+    const realDist = Math.hypot(cx-mid.x, cz-mid.z);
+    const wantFov = Math.min(58, Math.max(30, 30 * camDist / Math.max(1, realDist)));
+    camera.fov += (wantFov - camera.fov) * (1-Math.exp(-4*dt)); camera.updateProjectionMatrix();
   }
   const k = 1-Math.exp(-6*dt);
   camPos.lerp(desired, k); camLook.lerp(look, k);
@@ -44,16 +58,12 @@ function updateHud(){
   const m=Math.floor(roundClock/60), s=Math.floor(roundClock%60);
   const clk=$('clk'); clk.textContent=m+':'+(s<10?'0':'')+s; clk.className='clk'+(roundClock<10?' danger':'');
   $('scr').textContent=scoreP+' - '+scoreC;
-  // ground prompts
-  const pr=$('prompt'), gu=$('getup');
-  if (state==='ground' && ground){
-    if (ground.top.isPlayer){ pr.style.display='block'; pr.textContent='FINISH!  J = punch · E = elbow'; gu.style.display='none'; }
-    else { pr.style.display='block'; pr.textContent='DEFEND!  mash A / D / SPACE to get up'; gu.style.display='block'; $('getupf').style.width=(ground.getUp*100)+'%'; }
-  } else { pr.style.display='none'; gu.style.display='none'; }
+  // ground position + controls
+  groundHud();
   // banner
   const bn=$('banner');
   if (state==='roundover'){ bn.style.display='block';
-    bn.textContent = player.hp<=0?'YOU GOT FINISHED':cpu.hp<=0?'FINISH!':'END OF ROUND '+round; }
+    bn.textContent = finishBanner || (player.hp<=0?'YOU GOT FINISHED':cpu.hp<=0?'FINISH!':'END OF ROUND '+round); }
   else bn.style.display='none';
 }
 function updateBursts(dt){
@@ -80,7 +90,7 @@ function loop(now){
   else if (state==='ground') updateGround(dt);
 
   if (player&&cpu){
-    if (state==='ground' && ground){ poseGround(ground); }
+    if (ground){ poseGround(ground, dt); }
     else { applyPose(player, dt); applyPose(cpu, dt); }
   }
   updateCamera(dt);
@@ -103,4 +113,5 @@ document.querySelectorAll('#stanceSel .stbtn').forEach(b=>{
     if (player) player.stance = playerStance;   // live-update the title-screen preview fighter
   });
 });
-requestAnimationFrame(loop);
+// start after every module (incl. the ground game) has loaded
+window.addEventListener('load', ()=>requestAnimationFrame(loop));

@@ -1,34 +1,3 @@
-function startGroundStrike(g, kind){
-  const cost = kind==='elbow'?7:5; if (g.top.stamina<cost) return;
-  g.poundSide = g.poundSide ? 0 : 1;   // alternate fists each strike for a visible flurry
-  g.top.stamina=Math.max(0,g.top.stamina-cost); g.tAction=kind; g.tT=0; g.tDur=kind==='elbow'?0.34:0.28; g.tHitDone=false; g.cooldown=0.06;
-}
-function groundLand(g){
-  const kind=g.tAction; const guarded=Math.random()<0.30;
-  const dmg=(kind==='elbow'?11:7)*(guarded?0.35:1);
-  g.bottom.hp-=dmg; g.getUp=Math.max(0,g.getUp-(kind==='elbow'?0.10:0.06)); g.bottom.flinch=0.2;
-  playHit(kind==='elbow'?'elbow':'jab'); shake=Math.max(shake,kind==='elbow'?0.5:0.36);
-  if (g.top.isPlayer && !guarded) flashT=Math.max(flashT,0.10);   // pop the screen on each landed pound
-  burst(g.bottom, guarded?'GUARD':(kind==='elbow'?'SLICE':'POUND'), guarded?'#9fdcff':(kind==='elbow'?'#ff2b2b':'#ffd23b'), 1.35);
-  if (g.bottom.hp<=0){ g.bottom.hp=0; flashT=0.25; slowmo=1.2; }
-}
-function groundStandUp(){
-  const b=ground.bottom;
-  // less recovery health each subsequent knockdown — you bounce back weaker
-  const recover = Math.max(12, Math.round(b.maxHp*0.20) - (Math.max(1,b.knockdowns)-1)*Math.round(b.maxHp*0.08));
-  b.hp=Math.max(b.hp,recover); b.action='idle'; b.actionT=0; b.flinch=0;
-  ground.top.action='idle'; ground.top.actionT=0;
-  player.x=0; player.z=-1.6; cpu.x=0; cpu.z=1.6;
-  burst(b,'UP!','#44ff88',2.2);
-  ground=null; state='fight';
-}
-function groundFinish(winner){
-  ground.bottom.action='ko'; ground=null; state='roundover';
-  endTitle = winner.isPlayer?'VICTORY!':'DEFEAT';
-  endSub = 'Round '+round+' · '+winner.name+' wins by TKO (ground & pound)';
-  setTimeout(()=>finishMatch(winner.isPlayer?'player':'cpu', true), 1400);
-}
-
 function roundEnd(){
   if (state!=='roundover') return;
   let winner=null;
@@ -84,6 +53,11 @@ function computePose(b){
   if (a==='block'){ p.shLx=-0.7; p.shRx=-0.7; p.elL=-2.1; p.elR=-2.1; p.shLz=0.3; p.shRz=-0.3; p.torsoX=0.2; }
   else if (a==='dodge'){ p.rootDip=-b.kneesBent*0.3; p.torsoX=0.15+b.kneesBent*0.2; p.torsoZ=0.2; }
   else if (a==='hit'){ p.torsoX=-0.25; p.shLx=-0.2; p.shRx=-0.2; }
+  else if (a==='shoot'){   // double-leg: drop the level, drive forward, arms reach for the legs
+    const e = b.actionT<0.3 ? b.actionT/0.3 : Math.max(0, 1-(b.actionT-0.3)/0.32);
+    p.rootDip=-0.07-e*0.42; p.torsoX=0.06+e*0.95; p.lunge=e*0.32;
+    p.shLx=-0.55-e*0.75; p.shRx=-0.55-e*0.75; p.elL=-1.75+e*1.35; p.elR=-1.75+e*1.35; p.shLz=0.55-e*0.35; p.shRz=-0.55+e*0.35;
+    p['hip'+lead+'x']=-0.45-e*0.6; p['kn'+lead]=0.55+e*1.1; }
   else if (s){
     // every strike drives the body forward (lunge) so the blow actually reaches the target
     if (a==='jab'){ p.shLx=-0.5-e*1.0; p.elL=-1.7+e*1.6; p.torsoY=-e*0.15; p.lunge=e*0.16; }

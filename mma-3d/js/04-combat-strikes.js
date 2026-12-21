@@ -62,9 +62,7 @@ function doKO(target,source){ target.hp=0; target.action='ko'; target.actionT=0;
 function triggerKnockdown(target,source){
   target.hp=Math.max(8,target.hp); target.knockdowns++; slowmo=1.0; flashT=0.2; shake=0.55;
   burst(target,'DOWN!','#ff2b2b',2.0);
-  ground = { top:source, bottom:target, tAction:'idle', tT:0, tDur:0, tHitDone:false, cooldown:0.5, getUp:0, mashPrev:false, aiTimer:0.6, enterT:0, poundSide:0 };
-  source.action='mount'; source.actionT=0; target.action='downed'; target.actionT=0;
-  state='ground';
+  startGround(source, target, 'half', true);   // follow the dropped fighter down into half guard
 }
 
 function checkHit(att, def){

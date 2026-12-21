@@ -19,6 +19,7 @@ let round = 1, roundClock = ROUND_LEN, scoreP = 0, scoreC = 0;
 let slowmo = 0, flashT = 0, shake = 0;
 let endTitle = '', endSub = '';
 let ground = null;
+let finishBanner = '';
 
 function makeBoxer(cfg){
   const fr = makeFighter(cfg);
@@ -39,10 +40,10 @@ let player, cpu;
 function setupRound(){
   if (player) { scene.remove(player.root); }
   if (cpu) { scene.remove(cpu.root); }
-  player = makeBoxer({ name:'YOU', isPlayer:true, x:0, z:-2.6, skin:0xd6a26b, trunks:0xc01818, glove:0xff3838, hair:0x1a0d0d, stance:playerStance });
-  cpu    = makeBoxer({ name:'VOLKOV', x:0, z:2.6, skin:0xc08550, trunks:0x15407a, glove:0x3da2ff, hair:0x241a12, stance:'southpaw' });
+  player = makeBoxer({ name:'YOU', isPlayer:true, x:0, z:-2.6, skin:0xb98457, trunks:0x141414, shorts:'tribal', glove:0x111111, cuff:0xd0182a, hair:0x1a1410, stance:playerStance });
+  cpu    = makeBoxer({ name:'VOLKOV', x:0, z:2.6, skin:0xe7b79a, trunks:0x22252b, shorts:'wave', glove:0x111111, cuff:0x1f5fd6, hair:0xc9a46a, stance:'southpaw' });
   cpu.aiAgg = 0.45 + round*0.12; cpu.aiRct = 0.35 + round*0.10;
-  roundClock = ROUND_LEN; ground = null;
+  roundClock = ROUND_LEN; ground = null; finishBanner = '';
   document.getElementById('cname').textContent = cpu.name;
 }
 function resetMatch(){
@@ -67,7 +68,7 @@ function playBell(){ ensureAudio(); for(const f of[880,1318,1760])tone({freq:f,d
 //  Input
 // ─────────────────────────────────────────────
 const keys = {};
-const KL = ['w','a','s','d','j','k','u','i','z','x','c','v','b','e','q',' '];
+const KL = ['t','w','a','s','d','j','k','u','i','z','x','c','v','b','e','q',' '];
 window.addEventListener('keydown',e=>{ ensureAudio(); const k=e.key.toLowerCase(); if(KL.includes(k))e.preventDefault(); keys[k]=true; });
 window.addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; });
 document.querySelectorAll('#touch .tb[data-k]').forEach(b=>{ const k=b.dataset.k;

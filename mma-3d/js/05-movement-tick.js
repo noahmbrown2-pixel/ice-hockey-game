@@ -48,6 +48,7 @@ function tickPlayer(b, dt){
   if (b.action==='idle'){
     if (keys['q']) startDodge(b);
     else if (keys[' ']) startBlock(b);
+    else if (keys['t']) startShoot(b);
     else { for (const k in SK){ if(keys[k]){ startStrike(b,SK[k]); break; } } }
   }
   tickAction(b, dt);
@@ -65,6 +66,12 @@ function tickAction(b, dt){
   if (b.action==='hit'){ b.actionT+=dt; if(b.actionT>=b.actionDur)endAction(b); return; }
   if (b.action==='block'){ b.stamina=Math.max(0,b.stamina-4*dt); return; }
   if (b.action==='dodge'){ b.actionT+=dt; b.kneesBent=Math.sin((b.actionT/b.actionDur)*Math.PI); if(b.actionT>=b.actionDur){b.kneesBent=0;endAction(b);} return; }
+  if (b.action==='shoot'){
+    b.actionT+=dt;
+    if (b.actionT<0.3){ const f={x:Math.sin(b.yaw),z:Math.cos(b.yaw)}; b.x+=f.x*3.2*dt; b.z+=f.z*3.2*dt; }
+    if (b.actionT>=b.actionDur) endAction(b);
+    return;
+  }
   if (STRIKES[b.action]){
     const s=STRIKES[b.action];
     b.actionT+=dt;

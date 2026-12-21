@@ -22,6 +22,7 @@ function tickCpu(c, dt){
   // positioning is automatic (maintainPosition keeps the pocket) — AI only decides strikes/guard
   if (c.action==='idle'){
     if (c.aiState==='pick'){ if(d<2.2) startStrike(c, Math.random()<0.6?'jab':'legkick'); }
+    else if (c.aiState==='strike' && d<1.7 && Math.random()<0.14) startShoot(c);   // level change for the takedown
     else if (c.aiState==='strike'){
       const r=Math.random(); let pick;
       if (d<1.25) pick = r<0.4?'knee':r<0.7?'uppercut':'elbow';
@@ -42,35 +43,8 @@ function update(dt){
   separate(player, cpu);
   clampToCage(player); clampToCage(cpu);
   checkHit(player, cpu); checkHit(cpu, player);
+  checkShoot(player, cpu); checkShoot(cpu, player);
+  if (state==='ground') return;
   if (player.hp<=0||cpu.hp<=0){ state='roundover'; setTimeout(roundEnd,1500); }
   else if (roundClock<=0){ roundClock=0; state='roundover'; setTimeout(roundEnd,800); }
-}
-
-// ─────────────────────────────────────────────
-//  Ground & pound
-// ─────────────────────────────────────────────
-function updateGround(dt){
-  const g=ground; g.enterT+=dt;
-  if (g.cooldown>0) g.cooldown=Math.max(0,g.cooldown-dt);
-  if (g.top.flinch>0) g.top.flinch=Math.max(0,g.top.flinch-dt);
-  if (g.bottom.flinch>0) g.bottom.flinch=Math.max(0,g.bottom.flinch-dt);
-  if (g.tAction!=='idle'){
-    g.tT+=dt; const contact=g.tDur*0.72;   // hit lands at the bottom of the slam
-    if (!g.tHitDone && g.tT>=contact){ g.tHitDone=true; groundLand(g); }
-    if (g.tT>=g.tDur){ g.tAction='idle'; g.tT=0; }
-  }
-  if (g.tAction==='idle' && g.cooldown<=0){
-    if (g.top.isPlayer){ if(keys['j'])startGroundStrike(g,'punch'); else if(keys['e'])startGroundStrike(g,'elbow'); }
-    else { g.aiTimer-=dt; if(g.aiTimer<=0){ g.aiTimer=0.45+Math.random()*0.35; startGroundStrike(g, Math.random()<0.6?'punch':'elbow'); } }
-  }
-  // Escape gets HARDER each time you're dropped. 1st knockdown = easy to recover,
-  // every subsequent one slows the get-up meter (and drains stamina faster).
-  const kd = Math.max(1, g.bottom.knockdowns);          // 1 on first drop, 2 on second…
-  const diff = 1 + (kd - 1) * 1.15;                      // 1.0, 2.15, 3.3 …
-  let fill = (0.10*dt) / diff;
-  if (g.bottom.isPlayer){ const m=keys['a']||keys['d']||keys[' ']; if(m&&!g.mashPrev)fill+=0.06/diff; g.mashPrev=m; }
-  else fill += ((0.10+g.bottom.aiRct*0.15)*dt) / diff;
-  g.getUp = Math.min(1, g.getUp+fill);
-  if (g.bottom.hp<=0){ groundFinish(g.top); return; }
-  if (g.getUp>=1 && g.enterT>0.6){ groundStandUp(); return; }
 }

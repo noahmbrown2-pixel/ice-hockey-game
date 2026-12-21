@@ -48,39 +48,6 @@ function applyPose(b, dt){
   b.root.rotation.y = b.yaw;
 }
 
-function poseGround(g){
-  const bot=g.bottom, top=g.top;
-  // bottom lies on back
-  const mid = { x:(bot.x+top.x)/2, z:(bot.z+top.z)/2 };
-  bot.root.position.set(mid.x-Math.sin(top.yaw)*0.4, 0.32, mid.z-Math.cos(top.yaw)*0.4);
-  bot.root.rotation.set(-Math.PI/2*0.92, top.yaw, 0);
-  const Pb=bot.parts;
-  Pb.torso.rotation.set(0,0,0);
-  Pb.shL.rotation.set(-0.6,0,0.6); Pb.elL.rotation.x=-1.6;
-  Pb.shR.rotation.set(-0.6,0,-0.6); Pb.elR.rotation.x=-1.6;
-  Pb.hipL.rotation.set(-1.0,0,0.3); Pb.knL.rotation.x=1.2;
-  Pb.hipR.rotation.set(-1.0,0,-0.3); Pb.knR.rotation.x=1.2;
-  // top mounted, kneeling, pounding
-  top.root.position.set(mid.x+Math.sin(top.yaw)*0.3, 0.25, mid.z+Math.cos(top.yaw)*0.3);
-  top.root.rotation.set(0, top.yaw, 0);
-  const Pt=top.parts;
-  // mounted top fighter — rear the fist overhead then hammer straight down, alternating hands
-  let raise=0, slam=0; const isElbow = g.tAction==='elbow';
-  if (g.tAction!=='idle'){ const pr=g.tT/g.tDur; raise=Math.min(1,pr/0.4); slam=pr<0.4?0:Math.min(1,(pr-0.4)/0.45); }
-  Pt.torso.rotation.set(0.42 + slam*0.45, 0, 0);   // drop the bodyweight into the slam
-  Pt.hipL.rotation.set(-1.6,0,0.3); Pt.knL.rotation.x=1.8;
-  Pt.hipR.rotation.set(-1.6,0,-0.3); Pt.knR.rotation.x=1.8;
-  const swingX = -1.2 - raise*1.5 + slam*2.6;                       // overhead on windup → drive down
-  const swingE = isElbow ? (-2.3 + slam*0.4) : (-1.7 + slam*1.7);   // elbow point stays bent; punch extends
-  if (g.poundSide){   // right fist hammers, left hand posts for balance
-    Pt.shR.rotation.set(swingX,0,-0.2); Pt.elR.rotation.x=swingE;
-    Pt.shL.rotation.set(-0.85,0,0.35);  Pt.elL.rotation.x=-1.0;
-  } else {            // left fist hammers, right hand posts
-    Pt.shL.rotation.set(swingX,0,0.2);  Pt.elL.rotation.x=swingE;
-    Pt.shR.rotation.set(-0.85,0,-0.35); Pt.elR.rotation.x=-1.0;
-  }
-}
-
 // ─────────────────────────────────────────────
 //  Camera (third person, behind player)
 // ─────────────────────────────────────────────

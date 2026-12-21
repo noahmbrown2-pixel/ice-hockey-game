@@ -9,28 +9,31 @@
 </head>
 <body>
 <canvas id="scene"></canvas>
+<div id="vignette"></div>
 
 <div id="hud">
+  <div id="netbug"><b>CF+</b><span>LIVE</span></div>
   <div class="topbar">
-    <div class="side left">
-      <div class="nm" id="pname">YOU</div>
-      <div class="bar"><div class="fill p" id="phpf" style="width:100%"></div></div>
-      <div class="stam"><div class="stamf" id="pstf" style="width:100%"></div></div>
-      <div class="legb"><div class="legf" id="plgf" style="width:0%"></div></div>
-      <div class="pips" id="ppips"></div>
+    <div class="bug">
+      <div class="side left">
+        <div class="row"><span class="corner red"></span><div class="nm" id="pname">YOU</div><div class="pips" id="ppips"></div></div>
+        <div class="bar"><div class="fill p" id="phpf" style="width:100%"></div></div>
+        <div class="stam"><div class="stamf" id="pstf" style="width:100%"></div></div>
+        <div class="legb"><div class="legf" id="plgf" style="width:0%"></div></div>
+      </div>
+      <div class="center">
+        <div class="logo">CF</div>
+        <div class="clk" id="clk">1:00</div>
+        <div class="rnd" id="rnd">R1</div>
+      </div>
+      <div class="side right">
+        <div class="row"><div class="pips r" id="cpips"></div><div class="nm" id="cname">VOLKOV</div><span class="corner blue"></span></div>
+        <div class="bar r"><div class="fill c" id="chpf" style="width:100%"></div></div>
+        <div class="stam r"><div class="stamf" id="cstf" style="width:100%"></div></div>
+        <div class="legb r"><div class="legf" id="clgf" style="width:0%"></div></div>
+      </div>
     </div>
-    <div class="center">
-      <div class="rnd" id="rnd">R1</div>
-      <div class="clk" id="clk">1:00</div>
-      <div class="scr" id="scr">0 - 0</div>
-    </div>
-    <div class="side right">
-      <div class="nm" id="cname">VOLKOV</div>
-      <div class="bar r"><div class="fill c" id="chpf" style="width:100%"></div></div>
-      <div class="stam r"><div class="stamf" id="cstf" style="width:100%"></div></div>
-      <div class="legb r"><div class="legf" id="clgf" style="width:0%"></div></div>
-      <div class="pips r" id="cpips"></div>
-    </div>
+    <div class="bout">HEAVYWEIGHT BOUT &nbsp;·&nbsp; <span id="scr">0 - 0</span></div>
   </div>
   <div id="prompt"></div>
   <div id="getup"><div class="gf" id="getupf"></div></div>
@@ -54,7 +57,8 @@
     <div><b>Auto-footwork</b> — your fighter holds the pocket &nbsp; <b>Block:</b> <span>SPACE</span> &nbsp; <b>Dodge:</b> <span>Q</span></div>
     <div><b>Jab</b> <span>J</span> <b>Cross</b> <span>K</span> <b>Hook</b> <span>U</span> <b>Uppercut</b> <span>I</span> <b>Elbow</b> <span>E</span></div>
     <div><b>Leg kick</b> <span>Z</span> <b>Body kick</b> <span>X</span> <b>Head kick</b> <span>C</span> <b>Knee</b> <span>V</span> <b>Flying knee</b> <span>B</span></div>
-    <div style="font-size:12px;color:#7a838d;margin-top:4px">On the ground — <span>J</span> punch · <span>E</span> elbow to finish, or mash <span>A</span><span>D</span><span>SPACE</span> to get up.</div>
+    <div><b>Takedown</b> <span>T</span> &nbsp; <b>Sprawl</b> hold <span>SPACE</span> when they shoot</div>
+    <div style="font-size:12px;color:#7a838d;margin-top:4px">Ground — top: <span>J</span>/<span>E</span> strikes · <span>W</span> pass to half, side, mount, back · <span>Q</span> submit · <span>S</span> stand.<br>Bottom: mash <span>A</span><span>D</span> get up · <span>W</span> escape · <span>Q</span> sweep · <span>E</span> triangle · <span>SPACE</span> defend.</div>
   </div>
 </div>
 
@@ -70,7 +74,8 @@
   <div class="pad r">
     <span class="tb" data-k="j">JAB</span><span class="tb" data-k="k">CRS</span><span class="tb" data-k="u">HOOK</span><span class="tb" data-k="i">UPC</span>
     <span class="tb" data-k="z">L-KK</span><span class="tb" data-k="x">B-KK</span><span class="tb" data-k="c">H-KK</span><span class="tb" data-k="e">ELB</span>
-    <span class="tb" data-k="v">KNEE</span><span class="tb" data-k="b">FLY</span><span class="tb" data-k="q">DGE</span><span class="tb" data-k=" ">BLK</span>
+    <span class="tb" data-k="v">KNEE</span><span class="tb" data-k="b">FLY</span><span class="tb" data-k="q">DGE/Q</span><span class="tb" data-k=" ">BLK</span>
+    <span class="tb" data-k="t">TD</span><span class="tb" data-k="w">W</span><span class="tb" data-k="a">A</span><span class="tb" data-k="s">S</span>
   </div>
 </div>
 
@@ -83,5 +88,6 @@
   <script src="mma-3d/js/07-ground-flow-pose.js"></script>
   <script src="mma-3d/js/08-pose-apply.js"></script>
   <script src="mma-3d/js/09-camera-hud-loop.js"></script>
+  <script src="mma-3d/js/10-ground-game.js"></script>
 </body>
 </html>
